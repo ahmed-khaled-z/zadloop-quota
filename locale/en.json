@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Provider quota",
+    "description": "Shows how much of each linked provider's quota is used — Claude and ChatGPT/Codex subscription windows, OpenRouter and DeepSeek balances — with reset times, in a sidebar panel and a provider_quota agent tool."
+  }
+}
