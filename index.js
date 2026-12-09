@@ -520,8 +520,14 @@ export function apply(ctx) {
     return run
   }
 
-  const rejected = (req, res) => {
-    let rejection = ctx.connection.requestRejection(req)
+  /**
+   * Owner on loopback only. DSH 0.2.3+ admits the request before dispatch (`auth: 'required'`)
+   * and hands the handler its Peer; older releases expose `connection.requestRejection` instead.
+   */
+  const rejected = (req, res, peer) => {
+    let rejection
+    if (typeof ctx.connection?.requestRejection === 'function') rejection = ctx.connection.requestRejection(req)
+    else if (peer?.principal?.kind !== 'owner') rejection = 403
     if (rejection === undefined) {
       const remote = String(req.socket?.remoteAddress ?? '')
       const loopback = remote === '127.0.0.1' || remote === '::1' || remote === '::ffff:127.0.0.1'
@@ -535,9 +541,10 @@ export function apply(ctx) {
 
   ctx.effect(() => ctx.webServer.register({
     kind: 'exact',
+    auth: 'required',
     path: ROUTE_PATH,
-    handler: async (req, res) => {
-      if (rejected(req, res)) return
+    handler: async (req, res, peer) => {
+      if (rejected(req, res, peer)) return
       if (req.method !== 'GET') {
         res.statusCode = 405
         res.setHeader('allow', 'GET')
