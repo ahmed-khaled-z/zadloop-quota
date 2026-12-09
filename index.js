@@ -216,7 +216,14 @@ async function xaiSubscription(token) {
   if (onDemandUsed !== undefined && onDemandUsed > 0) {
     balances.push({ key: 'extraUsage', used: onDemandUsed, limit: num(config?.onDemandCap), currency: 'USD' })
   }
-  if (windows.length === 0) throw new HttpError(502, `unrecognised billing reply: ${Object.keys(config ?? {}).join(',').slice(0, 150)}`)
+  if (windows.length === 0) {
+    // Since December 2026 the reply can carry the weekly period without any usage figure
+    // (no creditUsagePercent). Report that plainly instead of inventing a number.
+    if (isObject(config) && (isObject(config.currentPeriod) || isObject(config.additionalUsageLimit))) {
+      return { windows: [], balances, note: 'xaiNoUsage' }
+    }
+    throw new HttpError(502, `unrecognised billing reply: ${Object.keys(config ?? {}).join(',').slice(0, 150)}`)
+  }
   return { windows, balances, limitReached: used !== undefined && used >= 100 }
 }
 

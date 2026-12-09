@@ -34,6 +34,7 @@ Readings are cached for three minutes. When a provider rate-limits the read, the
 ## Limitations
 
 - The Claude, Codex, and Grok usage endpoints are the ones their own CLIs use; they are **not officially documented** and can change without notice.
+- Since December 2026 xAI can return the weekly period without a usage figure. Grok then shows a note instead of bars.
 - Hiding the panel's text label under the widget relies on the sidebar's current markup. If a ZadLoop update changes it, the label reappears; nothing breaks.
 
 ## Requirements
